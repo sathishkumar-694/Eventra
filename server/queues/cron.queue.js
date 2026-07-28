@@ -14,16 +14,22 @@ if (process.env.ENABLE_WORKERS === "true") {
       console.log(`Processing cron job: ${job.name}`);
       if (job.name === "hourly-reminders") {
         const [events] = await pool.query(
-          "SELECT * FROM events WHERE approval_status = 'APPROVED' AND reminder_sent = 0 AND event_date BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 24 HOUR)"
+          "SELECT id, title, event_date, location FROM events WHERE approval_status = 'APPROVED' AND reminder_sent = 0 AND event_date BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 24 HOUR)"
         );
 
-        for (const event of events) {
+        if (events.length > 0) {
+          const eventIds = events.map((e) => e.id);
+          const eventMap = new Map(events.map((e) => [e.id, e]));
+
           const [bookings] = await pool.query(
-            "SELECT b.*, u.email, u.username FROM bookings b JOIN users u ON b.user_id = u.id WHERE b.event_id = ? AND b.booking_status IN ('CONFIRMED', 'BOOKED')",
-            [event.id]
+            "SELECT b.id, b.event_id, u.email, u.username FROM bookings b JOIN users u ON b.user_id = u.id WHERE b.event_id IN (?) AND b.booking_status IN ('CONFIRMED', 'BOOKED')",
+            [eventIds]
           );
 
           for (const booking of bookings) {
+            const event = eventMap.get(booking.event_id);
+            if (!event) continue;
+
             await emailQueue.add(
               "send-email",
               {
@@ -45,8 +51,8 @@ if (process.env.ENABLE_WORKERS === "true") {
             });
           }
 
-          await pool.query("UPDATE events SET reminder_sent = 1 WHERE id = ?", [event.id]);
-          console.log(`Event reminder processed and marked sent for event ${event.id}`);
+          await pool.query("UPDATE events SET reminder_sent = 1 WHERE id IN (?)", [eventIds]);
+          console.log(`Event reminders processed and marked sent for events: ${eventIds.join(", ")}`);
         }
       } else if (job.name === "daily-cleanup") {
         await pool.query(

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiOutlineMail, HiOutlineLockClosed, HiOutlineEye, HiOutlineEyeOff, HiOutlineUser } from 'react-icons/hi';
-import { FcGoogle } from 'react-icons/fc';
 import { HiOutlineSparkles, HiOutlineGlobe, HiOutlineUserGroup } from 'react-icons/hi';
 import { authAPI } from '../api/auth';
 import './Auth.css';
@@ -68,9 +67,6 @@ function Register() {
       setLoading(false);
     }
   };
-
-  const handleGoogleSignup = () => {};
-
 
   const getPasswordStrength = (password) => {
     if (!password) return { level: 0, label: '' };
@@ -267,24 +263,6 @@ function Register() {
               )}
             </button>
           </form>
-
-          <div className="auth-divider">
-            <div className="auth-divider-line" />
-            <span className="auth-divider-text">or sign up with</span>
-            <div className="auth-divider-line" />
-          </div>
-
-          <div className="auth-social-buttons">
-            <button
-              type="button"
-              className="auth-social-btn auth-social-btn--google"
-              onClick={handleGoogleSignup}
-              id="google-signup-btn"
-            >
-              <span className="auth-social-icon"><FcGoogle size={22} /></span>
-              Continue with Google
-            </button>
-          </div>
 
           <div className="auth-footer">
             Already have an account?

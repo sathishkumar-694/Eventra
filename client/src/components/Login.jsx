@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { HiOutlineMail, HiOutlineLockClosed, HiOutlineEye, HiOutlineEyeOff } from 'react-icons/hi';
-import { FcGoogle } from 'react-icons/fc';
 import { HiOutlineSparkles, HiOutlineGlobe, HiOutlineUserGroup } from 'react-icons/hi';
 import { authAPI } from '../api/auth';
 import { setAuth } from '../utils/auth';
@@ -34,9 +33,6 @@ function Login() {
       setLoading(false);
     }
   };
-
-  const handleGoogleLogin = () => {};
-
 
   return (
     <div className="auth-page">
@@ -169,24 +165,6 @@ function Login() {
               )}
             </button>
           </form>
-
-          <div className="auth-divider">
-            <div className="auth-divider-line" />
-            <span className="auth-divider-text">or continue with</span>
-            <div className="auth-divider-line" />
-          </div>
-
-          <div className="auth-social-buttons">
-            <button
-              type="button"
-              className="auth-social-btn auth-social-btn--google"
-              onClick={handleGoogleLogin}
-              id="google-login-btn"
-            >
-              <span className="auth-social-icon"><FcGoogle size={22} /></span>
-              Continue with Google
-            </button>
-          </div>
 
           <div className="auth-footer">
             Don't have an account?

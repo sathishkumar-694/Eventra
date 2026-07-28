@@ -4,7 +4,7 @@ import { comparePassword, hashPassword } from "../../utils/bcrypt.js";
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../../utils/jwt.js";
 import { randomUUID } from "crypto";
 
-const DUMMY_HASH = process.env.DUMMY_HASH
+const DUMMY_HASH = process.env.DUMMY_HASH || "$2b$10$7aQw0KJx0bKxQ7nL1L8lUe8h3rQ5Yk7K8XwM5r0KQ6h5nJ3aF9u7W";
 
 export const registerService = async(username, email, password) => {
     const user = await userExists(email);
