@@ -35,6 +35,7 @@ const Navbar = () => {
 
     const handleLogout = () => {
         logout();
+        setNotifications([]);
         navigate('/login');
         setDropdownOpen(false);
         setNotificationsOpen(false);
@@ -104,8 +105,12 @@ const Navbar = () => {
                             <button
                                 className={`navbar-notifications-bell ${unreadCount > 0 ? 'has-unread' : ''}`}
                                 onClick={() => {
-                                    setNotificationsOpen(!notificationsOpen);
+                                    const nextState = !notificationsOpen;
+                                    setNotificationsOpen(nextState);
                                     setDropdownOpen(false);
+                                    if (nextState && unreadCount > 0) {
+                                        handleMarkAllRead();
+                                    }
                                 }}
                                 aria-label="Notifications"
                             >

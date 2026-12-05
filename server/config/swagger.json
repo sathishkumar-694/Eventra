@@ -22,6 +22,16 @@
     }
   },
   "paths": {
+    "/health/ready": {
+      "get": {
+        "summary": "Check PostgreSQL and Redis connectivity",
+        "tags": ["Health"],
+        "responses": {
+          "200": { "description": "The backend reached both PostgreSQL and Redis." },
+          "503": { "description": "At least one dependency is unavailable. See database and redis in the response." }
+        }
+      }
+    },
     "/auth/register": {
       "post": {
         "summary": "Register a new user",

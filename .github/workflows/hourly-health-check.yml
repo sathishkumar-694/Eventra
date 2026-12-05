@@ -1,0 +1,24 @@
+name: Hourly health check
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the Render backend, PostgreSQL and Redis
+        env:
+          RENDER_BACKEND_URL: ${{ vars.RENDER_BACKEND_URL }}
+        run: |
+          : "${RENDER_BACKEND_URL:?Set the RENDER_BACKEND_URL repository variable to the Render service origin}"
+          set -o pipefail
+          curl --proto '=https' --silent --show-error --fail-with-body \
+            --connect-timeout 15 --max-time 120 \
+            "${RENDER_BACKEND_URL%/}/api/health/ready" | \
+            jq -es '.[0] | select(.status == "OK" and .database == "CONNECTED" and .redis == "CONNECTED") // false'

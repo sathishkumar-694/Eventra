@@ -20,13 +20,17 @@ import "./queues/waitlist.queue.js";
 import { initScheduler } from "./queues/cron.queue.js";
 import fs from "fs";
 import swaggerUi from "swagger-ui-express";
-import { pool } from "./database/db.js";
+import { pingPostgres } from "./database/db.js";
+import healthRoutes from "./features/health/health.routes.js";
+import { runMigrations } from "./database/migrate.js";
 
 dotenv.config();
 
 const swaggerDocument = JSON.parse(
   fs.readFileSync(new URL("./config/swagger.json", import.meta.url))
 );
+
+await runMigrations();
 
 initScheduler().
 catch(err => console.error("Scheduler initialization failed:", err));
@@ -65,10 +69,11 @@ app.use("/api/waitlist", waitlistRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/assistant", assistantRoutes);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/api/health", healthRoutes);
 
 app.get("/api/health", async (req, res) => {
   try {
-    await pool.query("SELECT 1");
+    await pingPostgres();
     res.status(200).json({ status: "OK", database: "CONNECTED" });
   } catch (err) {
     res.status(500).json({ status: "ERROR", database: err.message });

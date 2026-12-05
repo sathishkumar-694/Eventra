@@ -14,7 +14,7 @@ if (process.env.ENABLE_WORKERS === "true") {
       console.log(`Processing cron job: ${job.name}`);
       if (job.name === "hourly-reminders") {
         const [events] = await pool.query(
-          "SELECT id, title, event_date, location FROM events WHERE approval_status = 'APPROVED' AND reminder_sent = 0 AND event_date BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 24 HOUR)"
+          "SELECT id, title, event_date, location FROM events WHERE approval_status = 'APPROVED' AND reminder_sent = FALSE AND event_date BETWEEN NOW() AND NOW() + INTERVAL '24 hours'"
         );
 
         if (events.length > 0) {
@@ -51,7 +51,7 @@ if (process.env.ENABLE_WORKERS === "true") {
             });
           }
 
-          await pool.query("UPDATE events SET reminder_sent = 1 WHERE id IN (?)", [eventIds]);
+          await pool.query("UPDATE events SET reminder_sent = TRUE WHERE id IN (?)", [eventIds]);
           console.log(`Event reminders processed and marked sent for events: ${eventIds.join(", ")}`);
         }
       } else if (job.name === "daily-cleanup") {

@@ -557,7 +557,7 @@ async function runTests() {
 
   // Directly adjust event date in DB to past date (e.g. 1 day ago) to permit review testing
   try {
-    await pool.query("UPDATE events SET event_date = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE id = ?", [eventId]);
+    await pool.query("UPDATE events SET event_date = NOW() - INTERVAL '1 day' WHERE id = ?", [eventId]);
     logTest("DB Event Date Manipulation", true, "Changed event date to past for review validation");
 
     const [[dbUser]] = await pool.query("SELECT id FROM users WHERE username = ?", [testUser.username]);

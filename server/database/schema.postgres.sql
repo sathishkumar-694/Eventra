@@ -1,0 +1,100 @@
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(36) PRIMARY KEY,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  role VARCHAR(30) NOT NULL DEFAULT 'USER',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS events (
+  id VARCHAR(36) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL UNIQUE,
+  description TEXT,
+  location VARCHAR(255) NOT NULL,
+  event_date TIMESTAMP NOT NULL,
+  price NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  total_seats INTEGER NOT NULL,
+  available_seats INTEGER NOT NULL,
+  organizer_id VARCHAR(36) NOT NULL REFERENCES users(id),
+  approval_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+  approved_by VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+  rejection_reason TEXT,
+  category VARCHAR(50) NOT NULL DEFAULT 'General',
+  reminder_sent BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event_id VARCHAR(36) NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  ticket_count INTEGER NOT NULL,
+  booking_status VARCHAR(30) NOT NULL DEFAULT 'CONFIRMED',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS organizer_requests (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reason TEXT NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
+  reviewed_by VARCHAR(36) REFERENCES users(id) ON DELETE SET NULL,
+  rejection_reason TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS seat_holds (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event_id VARCHAR(36) NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  seats_held INTEGER NOT NULL,
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS waitlist (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event_id VARCHAR(36) NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'WAITING',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id VARCHAR(36) PRIMARY KEY,
+  event_id VARCHAR(36) NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL,
+  comment TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (event_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS events_approval_date_idx ON events(approval_status, event_date);
+CREATE INDEX IF NOT EXISTS events_organizer_idx ON events(organizer_id);
+CREATE INDEX IF NOT EXISTS bookings_user_created_idx ON bookings(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS bookings_event_status_idx ON bookings(event_id, booking_status);
+CREATE INDEX IF NOT EXISTS seat_holds_expiry_idx ON seat_holds(expires_at);
+CREATE INDEX IF NOT EXISTS waitlist_event_status_position_idx ON waitlist(event_id, status, position);
+CREATE INDEX IF NOT EXISTS notifications_user_created_idx ON notifications(user_id, created_at DESC);
